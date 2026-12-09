@@ -106,31 +106,6 @@ void setboard(int board[4][4],int a,int b,int value,int dir[2]){
     }
 }
 
-void move(int board[4][4],int dir[2]){ 
-    for (int y = 0; y < 4; ++y){ for (int x = 1; x < 4; ++x){
-	if ( getboard(board,y,x,dir) != 0){
-	    int i = x - 1;
-	    while ( ( getboard(board,y,i,dir) == 0  ) && i>=0 ){
-		i--;
-	    }
-	    if (getboard(board,y,i,dir) != getboard(board,y,x,dir)) {
-		i++;
-	    }
-	     
-	    if (i < x){
-		printf("shifted %d from %d,%d to %d,%d\n",board[y][x],x,y,i,y);
-		if ( getboard(board,y,i,dir) == 0) {
-		    setboard(board,y,i,getboard(board,y,x,dir),dir);
-		    setboard(board,y,x,0,dir);
-		}
-		else {
-		    setboard(board,y,i,getboard(board,y,x,dir)*2,dir);
-		    setboard(board,y,x,0,dir);
-		}
-	    }
-	}
-    } }
-}
 void copyboard(int board1[4][4], int board2[4][4]) {
     for (int y = 0; y < 4; ++y){ for (int x = 0; x < 4; ++x){
 	    board2[y][x] = board1[y][x];
@@ -143,6 +118,32 @@ int compareboard(int board1[4][4], int board2[4][4]) {
 	}
     }}
     return 1;
+}
+int move(int inputboard[4][4],int board[4][4],int dir[2]){ 
+    copyboard(inputboard,board);
+    for (int y = 0; y < 4; ++y){ for (int x = 1; x < 4; ++x){
+	if ( getboard(board,y,x,dir) != 0){
+	    int i = x - 1;
+	    while ( ( getboard(board,y,i,dir) == 0  ) && i>=0 ){
+		i--;
+	    }
+	    if (getboard(board,y,i,dir) != getboard(board,y,x,dir)) {
+		i++;
+	    }
+	     
+	    if (i < x){
+		//printf("shifted %d from %d,%d to %d,%d\n",board[y][x],x,y,i,y);
+		if ( getboard(board,y,i,dir) == 0) {
+		    setboard(board,y,i,getboard(board,y,x,dir),dir);
+		    setboard(board,y,x,0,dir);
+		}
+		else {
+		    setboard(board,y,i,getboard(board,y,x,dir)*2,dir);
+		    setboard(board,y,x,0,dir);
+		}
+	    }
+	}
+    } }
 }
 int main(){
     int c;   
@@ -163,19 +164,14 @@ int main(){
     TCSANOW tells tcsetattr to change attributes immediately. */
     tcsetattr( STDIN_FILENO, TCSANOW, &newt);
 
-    /*This is your part:
-    I choose 'e' to end input. Notice that EOF is also turned off
-    in the non-canonical mode*/
 
-    /*restore the old settings*/
-
-    printf("\e[?25l");
+    printf("\e[?25l"); //hide cursor
     srand(time(NULL));
     char inputs[] = "hjkl";
     int inputmap[4][2] = {{1,1},{0,0},{0,1},{1,0}};
     char input;
     int board[4][4] = {{0,0,0,0},{0,0,0,0},{0,0,0,0},{0,0,0,0}};
-    int oldboard[4][4] = {{0,0,0,0},{0,0,0,0},{0,0,0,0},{0,0,0,0}};
+    int tempboard[4][4];
     addtoboard(board);
     addtoboard(board);
     int running =  true;
@@ -188,22 +184,32 @@ int main(){
 	for(int i = 0; i < 4;++i) {
 	    if (input == inputs[i]){
 		//printf("%d:%d:",inputmap[i][0],inputmap[i][1]);
-		copyboard(board , oldboard);
-		//printf("oldboard:\n");
-		//printboard(oldboard);
-		move(board,inputmap[i]);
-		printf("%d",board != oldboard);
-		if (!compareboard(board,oldboard)) { 
+		copyboard(board , tempboard);
+		//printf("tempboard:\n");
+		//printboard(tempboard);
+		move(board,board,inputmap[i]);
+		printf("%d",board != tempboard);
+		if (!compareboard(board,tempboard)) { 
 		    addtoboard(board);
 		}
+	    }
+	}
+	running = false;
+	for(int i = 0;i<4;++i){
+	    copyboard(board,tempboard);
+	    move(board,tempboard,inputmap[i]);
+	    if (!compareboard(board,tempboard)){
+		running = true;
 	    }
 	}
 	if (input == 3) {
 	    running = false;
 	}
     }
-    tcsetattr( STDIN_FILENO, TCSANOW, &oldt);
-    printf("\e[?25h");
+    printboard(board);
+    printf("\bGame Over\n");
+    tcsetattr( STDIN_FILENO, TCSANOW, &oldt); //reset terminal
+    printf("\e[?25h"); //show cursor
     return 0; 
 }
 
