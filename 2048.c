@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include <termios.h>            //termios, TCSANOW, ECHO, ICANON
+#include <unistd.h>     //STDIN_FILENO
 
 int sizenum(int num) {
     int size = 0;
@@ -15,6 +17,8 @@ int sizenum(int num) {
 }
 
 void printboard(int board[4][4]) {
+    printf("\n");
+    printf("\033[2J\033[H"); //clear screen
     for (int y=0;y < 4; ++y) {
 	for (int x=0 ; x<4 ; ++x) {
 	    if (board[y][x] != 0 ){
@@ -63,87 +67,143 @@ int addtoboard(int board[4][4]) {
     //*(board + (i*4)) = 2*(rand()%2+1);
     return 0;
 }
-int main(){
-    srand(time(NULL));
-    char inputs[] = "hjkl";
-    int inputmap[][2] = {{0,-1},{1,-1},{0,1},{1,1}};
-    int board[4][4] = {{0,0,0,0},{0,0,0,0},{0,0,0,0},{0,0,0,0}};
-    addtoboard(board);
-    addtoboard(board);
-    while (true){
-	printboard(board);
-	printf("> ");
-	char inputs[] = "hjkl";
-	char input[20];
-	fgets(input, sizeof(input), stdin);
-	//printf("got inp '%c'\n",input[0]);
-	for(int i = 0; i < 4;++i) {
-	    if (input[0] == inputs[i]){
-		if (input[0] == 'h') { 
-		    for (int y = 0; y < 4; ++y){ for (int x = 0; x < 4; ++x){
-			if (board[y][x] != 0){
-			    int i = 0;
-			    while (board[y][i] != 0){
-				i++;
-			    }
-			    if (i < x){
-				//printf("shifted %d from %d,%d to %d,%d\n",board[y][x],x,y,i,y);
-				board[y][i] = board[y][x];
-				board[y][x] = 0;
-			    }
-			}
-		    } }
-		}
-		else if (input[0] == 'l') { 
-		    for (int y = 0; y < 4; ++y){ for (int x = 3; x >= 0; --x){
-			if (board[y][x] != 0){
-			    int i = 3;
-			    while (board[y][i] != 0 ){
-				i--;
-			    }
-			    if (i > x){
-				//printf("shifted %d from %d,%d to %d,%d\n",board[y][x],x,y,i,y);
-				board[y][i] = board[y][x];
-				board[y][x] = 0;
-			    } 
-			}
-		    } }
-		}
-		else if (input[0] == 'k') { 
-		    for (int x = 0; x < 4; ++x){ for (int y = 0; y < 4; ++y){
-			if (board[y][x] != 0){
-			    int i = 0;
-			    while (board[i][x] != 0 ){
-				i++;
-			    }
-			    if (i < y){
-				//printf("shifted %d from %d,%d to %d,%d\n",board[y][x],x,y,x,i);
-				board[i][x] = board[y][x];
-				board[y][x] = 0;
-			    }
-			}
-		    } }
-		}
-		else if (input[0] == 'j') { 
-		    for (int x = 0; x < 4; ++x){ for (int y = 3; y >= 0; --y){
-			if (board[y][x] != 0){
-			    int i = 3;
-			    while (board[i][x] != 0 ){
-				i--;
-			    }
-			    if (i > y){
-				//printf("shifted %d from %d,%d to %d,%d\n",board[y][x],x,y,x,i);
-				board[i][x] = board[y][x];
-				board[y][x] = 0;
-			    }
-			}
-		    } }
-		}
-		printf("\n");
-		addtoboard(board);
-	    }
+
+int getboard(int board[4][4],int a,int b,int dir[2]){
+    if (dir[0]) {
+	if (dir[1]) {
+	    return board[a][b];
+	}
+	else {
+	    return board[a][3-b];
 	}
     }
+    else {
+	if (dir[1]) {
+	    return board[b][a];
+	}
+	else {
+	    return board[3-b][a];
+	}
+    }
+}
+
+void setboard(int board[4][4],int a,int b,int value,int dir[2]){
+    if (dir[0]) {
+	if (dir[1]) {
+	    board[a][b] = value;
+	}
+	else {
+	    board[a][3-b] = value;
+	}
+    }
+    else {
+	if (dir[1]) {   
+	    board[b][a] = value;
+	}
+	else {
+	    board[3-b][a] = value;
+	}
+    }
+}
+
+void move(int board[4][4],int dir[2]){ 
+    for (int y = 0; y < 4; ++y){ for (int x = 1; x < 4; ++x){
+	if ( getboard(board,y,x,dir) != 0){
+	    int i = x - 1;
+	    while ( ( getboard(board,y,i,dir) == 0  ) && i>=0 ){
+		i--;
+	    }
+	    if (getboard(board,y,i,dir) != getboard(board,y,x,dir)) {
+		i++;
+	    }
+	     
+	    if (i < x){
+		printf("shifted %d from %d,%d to %d,%d\n",board[y][x],x,y,i,y);
+		if ( getboard(board,y,i,dir) == 0) {
+		    setboard(board,y,i,getboard(board,y,x,dir),dir);
+		    setboard(board,y,x,0,dir);
+		}
+		else {
+		    setboard(board,y,i,getboard(board,y,x,dir)*2,dir);
+		    setboard(board,y,x,0,dir);
+		}
+	    }
+	}
+    } }
+}
+void copyboard(int board1[4][4], int board2[4][4]) {
+    for (int y = 0; y < 4; ++y){ for (int x = 0; x < 4; ++x){
+	    board2[y][x] = board1[y][x];
+    }}
+}
+int compareboard(int board1[4][4], int board2[4][4]) {
+    for (int y = 0; y < 4; ++y){ for (int x = 0; x < 4; ++x){
+	if (board1[y][x] != board2[y][x]) {
+	    return 0;
+	}
+    }}
+    return 1;
+}
+int main(){
+    int c;   
+    static struct termios oldt, newt;
+
+    /*tcgetattr gets the parameters of the current terminal
+    STDIN_FILENO will tell tcgetattr that it should write the settings
+    of stdin to oldt*/
+    tcgetattr( STDIN_FILENO, &oldt);
+    /*now the settings will be copied*/
+    newt = oldt;
+
+    /*ICANON normally takes care that one line at a time will be processed
+    that means it will return if it sees a "\n" or an EOF or an EOL*/
+    newt.c_lflag &= ~(ECHO | ICANON | ISIG);          
+
+    /*Those new settings will be set to STDIN
+    TCSANOW tells tcsetattr to change attributes immediately. */
+    tcsetattr( STDIN_FILENO, TCSANOW, &newt);
+
+    /*This is your part:
+    I choose 'e' to end input. Notice that EOF is also turned off
+    in the non-canonical mode*/
+
+    /*restore the old settings*/
+
+    printf("\e[?25l");
+    srand(time(NULL));
+    char inputs[] = "hjkl";
+    int inputmap[4][2] = {{1,1},{0,0},{0,1},{1,0}};
+    char input;
+    int board[4][4] = {{0,0,0,0},{0,0,0,0},{0,0,0,0},{0,0,0,0}};
+    int oldboard[4][4] = {{0,0,0,0},{0,0,0,0},{0,0,0,0},{0,0,0,0}};
+    addtoboard(board);
+    addtoboard(board);
+    int running =  true;
+    while (running){
+	printboard(board);
+	//printf("> ");
+	//fgets(input, sizeof(input), stdin);
+	input = getchar();
+	//printf("got inp '%c'\n",input[0]);
+	for(int i = 0; i < 4;++i) {
+	    if (input == inputs[i]){
+		//printf("%d:%d:",inputmap[i][0],inputmap[i][1]);
+		copyboard(board , oldboard);
+		//printf("oldboard:\n");
+		//printboard(oldboard);
+		move(board,inputmap[i]);
+		printf("%d",board != oldboard);
+		if (!compareboard(board,oldboard)) { 
+		    addtoboard(board);
+		}
+	    }
+	}
+	if (input == 3) {
+	    running = false;
+	}
+    }
+    tcsetattr( STDIN_FILENO, TCSANOW, &oldt);
+    printf("\e[?25h");
     return 0; 
 }
 
