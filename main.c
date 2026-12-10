@@ -19,16 +19,21 @@ int sizenum(int num) {
 void printboard(int board[4][4]) {
     printf("\n");
     printf("\033[2J\033[H"); //clear screen
+    int num;
     for (int y=0;y < 4; ++y) {
 	for (int x=0 ; x<4 ; ++x) {
-	    if (board[y][x] != 0 ){
-		printf("%d",board[y][x]);
+	    if (board[y][x] == 0){
+		printf("-    ");
 	    }
-	    else {
-		printf("-");
+	    else if (board[y][x] < 14){
+		num = 1 << board[y][x];
+		printf("%d",num);
+		for(int i = 0; i< 5-sizenum(num);++i){
+		    printf(" ");
+		}
 	    }
-	    for(int i = 0; i< 5-sizenum(board[y][x]);++i){
-		printf(" ");
+	    else { 
+		printf("2^%d ",board[y][x]);
 	    }
 	}
 	printf("\n\n");
@@ -63,7 +68,7 @@ int addtoboard(int board[4][4]) {
 	}
     }
     //printf("%d:%d:%d:%d:\n",empty,board[i/4][i%4],i,num);
-    board[i/4][i%4] =  2*(rand()%2+1);
+    board[i/4][i%4] = rand()%2 + 1;
     //*(board + (i*4)) = 2*(rand()%2+1);
     return 0;
 }
@@ -111,6 +116,7 @@ void copyboard(int board1[4][4], int board2[4][4]) {
 	    board2[y][x] = board1[y][x];
     }}
 }
+
 int compareboard(int board1[4][4], int board2[4][4]) {
     for (int y = 0; y < 4; ++y){ for (int x = 0; x < 4; ++x){
 	if (board1[y][x] != board2[y][x]) {
@@ -119,6 +125,7 @@ int compareboard(int board1[4][4], int board2[4][4]) {
     }}
     return 1;
 }
+
 int move(int board[4][4],int dir[2]){ 
     for (int y = 0; y < 4; ++y){ for (int x = 1; x < 4; ++x){
 	if ( getboard(board,y,x,dir) != 0){
@@ -137,7 +144,7 @@ int move(int board[4][4],int dir[2]){
 		    setboard(board,y,x,0,dir);
 		}
 		else {
-		    setboard(board,y,i,getboard(board,y,x,dir)*2,dir);
+		    setboard(board,y,i,getboard(board,y,x,dir)+1,dir);
 		    setboard(board,y,x,0,dir);
 		}
 	    }
