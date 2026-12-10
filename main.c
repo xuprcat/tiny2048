@@ -213,7 +213,12 @@ int main(){
 	}
     }
     printboard(board);
-    printf("\bGame Over\n");
+    if (input == 3){
+	printf("\bUser ended session - Game Over\n");
+    }
+    else {
+	printf("\bGame Over\n");
+    }
     tcsetattr( STDIN_FILENO, TCSANOW, &oldt); //reset terminal
     printf("\e[?25h"); //show cursor
     return 0; 
