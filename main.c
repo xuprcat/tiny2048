@@ -119,8 +119,7 @@ int compareboard(int board1[4][4], int board2[4][4]) {
     }}
     return 1;
 }
-int move(int inputboard[4][4],int board[4][4],int dir[2]){ 
-    copyboard(inputboard,board);
+int move(int board[4][4],int dir[2]){ 
     for (int y = 0; y < 4; ++y){ for (int x = 1; x < 4; ++x){
 	if ( getboard(board,y,x,dir) != 0){
 	    int i = x - 1;
@@ -187,7 +186,7 @@ int main(){
 		copyboard(board , tempboard);
 		//printf("tempboard:\n");
 		//printboard(tempboard);
-		move(board,board,inputmap[i]);
+		move(board,inputmap[i]);
 		printf("%d",board != tempboard);
 		if (!compareboard(board,tempboard)) { 
 		    addtoboard(board);
@@ -197,7 +196,7 @@ int main(){
 	running = false;
 	for(int i = 0;i<4;++i){
 	    copyboard(board,tempboard);
-	    move(board,tempboard,inputmap[i]);
+	    move(tempboard,inputmap[i]);
 	    if (!compareboard(board,tempboard)){
 		running = true;
 	    }
