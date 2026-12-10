@@ -1,4 +1,6 @@
-# 2048 in C
+# 2048 in C 
+
+# CODE IS STILL BUGGED
 
 ## Compiling
 Compile with `gcc`
