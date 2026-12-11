@@ -4,6 +4,20 @@
 #include <termios.h>            //termios, TCSANOW, ECHO, ICANON
 #include <unistd.h>     //STDIN_FILENO
 
+
+int strequal(char str1[],char str2[]){
+    int i = 0;
+    while (true) {
+	if (str1[i] == '\0' && str1[i] == '\0'){
+	    return 1;
+	}
+	else if( str1[i] != str2[i] ){
+	    return 0;
+	}
+	i++;
+    }
+}
+
 int sizenum(int num) {
     int size = 0;
     if( num == 0){
@@ -16,9 +30,11 @@ int sizenum(int num) {
     return size;
 }
 
-void printboard(int board[4][4]) {
+void printboard(int board[4][4],int clear) {
     printf("\n");
-    printf("\033[2J\033[H"); //clear screen
+    if (clear){
+	printf("\033[2J\033[H"); //clear screen
+    }
     int num;
     for (int y=0;y < 4; ++y) {
 	for (int x=0 ; x<4 ; ++x) {
@@ -151,7 +167,13 @@ int move(int board[4][4],int dir[2]){
 	}
     } }
 }
-int main(){
+int main(int argc,char *argv[]){
+    int debug = 0;
+    for(int i = 0;i<argc;++i){
+	if (strequal(argv[i],"-d")){
+	    debug = 1;
+	}
+    }
     int c;   
     static struct termios oldt, newt;
 
@@ -182,7 +204,7 @@ int main(){
     addtoboard(board);
     int running =  true;
     while (running){
-	printboard(board);
+	printboard(board,!debug);
 	//printf("> ");
 	//fgets(input, sizeof(input), stdin);
 	input = getchar();
@@ -212,7 +234,7 @@ int main(){
 	    running = false;
 	}
     }
-    printboard(board);
+    printboard(board,!debug);
     if (input == 3){
 	printf("\bUser ended session - Game Over\n");
     }
