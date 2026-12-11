@@ -169,7 +169,7 @@ int move(int board[4][4],int dir[2]){
 }
 int main(int argc,char *argv[]){
     int debug = 0;
-    for(int i = 0;i<argc;++i){
+    for(int i = i;i<argc;++i){
 	if (strequal(argv[i],"-d")){
 	    debug = 1;
 	}
