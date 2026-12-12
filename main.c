@@ -144,15 +144,16 @@ int compareboard(int board1[4][4], int board2[4][4]) {
 
 int move(int board[4][4],int dir[2]){ 
     for (int y = 0; y < 4; ++y){ for (int x = 1; x < 4; ++x){
-	if ( getboard(board,y,x,dir) != 0){
+	if (getboard(board,y,x,dir) != 0){
 	    int i = x - 1;
 	    while ( ( getboard(board,y,i,dir) == 0  ) && i>=0 ){
 		i--;
 	    }
-	    if (getboard(board,y,i,dir) != getboard(board,y,x,dir)) {
+
+	    if (getboard(board,y,i,dir) != getboard(board,y,x,dir) || i < 0) {
 		i++;
 	    }
-	     
+	    //printf("#%d,%d #",i,x);  
 	    if (i < x){
 		//printf("shifted %d from %d,%d to %d,%d\n",board[y][x],x,y,i,y);
 		if ( getboard(board,y,i,dir) == 0) {
